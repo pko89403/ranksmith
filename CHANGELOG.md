@@ -12,7 +12,7 @@
   the committed AskUbuntu result for `AnswerConfidenceRerankStrategy`.
 - Fix the LM Studio names in `.env.example`: they are now `LMSTUDIO_BASE_URL`,
   `LMSTUDIO_API_KEY`, and `LMSTUDIO_MODEL`, which the code reads. The old `LLM_*`
-  names had no effect.
+  names had no effect. Remove 12 other names that no code reads.
 
 ## 0.6.0
 

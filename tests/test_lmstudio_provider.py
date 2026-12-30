@@ -246,6 +246,20 @@ def test_env_example_configures_lmstudio_provider(
     assert provider.model == values["LMSTUDIO_MODEL"]
 
 
+def test_env_example_lists_only_names_that_code_reads() -> None:
+    root = Path(__file__).resolve().parents[1]
+    lines = (root / ".env.example").read_text(encoding="utf-8").splitlines()
+    names = [line.split("=", 1)[0] for line in lines if line and line[0] != "#"]
+    code = "".join(
+        path.read_text(encoding="utf-8")
+        for folder in ("src", "scripts", "examples")
+        for path in (root / folder).rglob("*.py")
+    )
+
+    assert names
+    assert [name for name in names if f'"{name}"' not in code] == []
+
+
 def test_lmstudio_provider_missing_model_raises(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
