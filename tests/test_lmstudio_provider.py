@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
@@ -222,6 +223,27 @@ def test_lmstudio_provider_constructs_client_from_default_fallbacks(
     assert provider.base_url == "http://localhost:1234/v1"
     assert provider.api_key_configured is True
     assert provider.max_tokens == 128
+
+
+def test_env_example_configures_lmstudio_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from ranksmith.integrations import LMStudioModelProvider
+
+    env_example = Path(__file__).resolve().parents[1] / ".env.example"
+    values = dict(
+        line.split("=", 1)
+        for line in env_example.read_text(encoding="utf-8").splitlines()
+        if line.startswith("LMSTUDIO_")
+    )
+    assert set(values) == {"LMSTUDIO_BASE_URL", "LMSTUDIO_API_KEY", "LMSTUDIO_MODEL"}
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+
+    provider = LMStudioModelProvider()
+
+    assert provider.base_url == values["LMSTUDIO_BASE_URL"]
+    assert provider.model == values["LMSTUDIO_MODEL"]
 
 
 def test_lmstudio_provider_missing_model_raises(

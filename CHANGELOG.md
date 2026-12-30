@@ -10,6 +10,9 @@
   candidates.
 - Fix the advisor plugin: remove an invalid `ListwiseStrategy` argument and quote
   the committed AskUbuntu result for `AnswerConfidenceRerankStrategy`.
+- Fix the LM Studio names in `.env.example`: they are now `LMSTUDIO_BASE_URL`,
+  `LMSTUDIO_API_KEY`, and `LMSTUDIO_MODEL`, which the code reads. The old `LLM_*`
+  names had no effect.
 
 ## 0.6.0
 
