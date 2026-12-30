@@ -8,9 +8,9 @@ in sync with them; do not invent numbers.
 
 | If the user wants… | Recommend | Why |
 | --- | --- | --- |
-| The default, lowest-friction reranker | `ListwiseStrategy("rankgpt_sliding_window")` | Fewest calls. With `window_size >= N` it becomes one-shot listwise. |
-| Best quality on a moderate budget | `TourRankStrategy(rounds=2)` | Best NDCG@5 and Recall@5 in the committed benchmark. |
-| Quality-focused offline / paper-style | `TourRankStrategy(rounds=10)` | Highest built-in call cost; strongest listwise-style quality. |
+| The default, lowest-friction reranker | `ListwiseStrategy()` | Fewest calls. With `window_size >= N` it becomes one-shot listwise. |
+| Best quality on a moderate budget | `TourRankStrategy(rounds=2, stage_configs=...)` | Best NDCG@5 and Recall@5 in the committed benchmark. Stages must match the candidate count. |
+| Quality-focused offline / paper-style | `TourRankStrategy(rounds=10, stage_configs=...)` | Highest built-in call cost; strongest listwise-style quality. |
 | Pairwise preference / reproduce PRP / best MRR | `PairwiseStrategy(...)` | Best MRR@5 in the benchmark, but many calls. |
 | Adaptive spend near the top-k boundary | `AcuRankStrategy(target_rank=k)` | TrueSkill-based; uses `metadata["score"]` as a first-stage prior when present. |
 | Setwise top-k extraction with early stopping | `SetwiseStrategy(set_size=...)` | The only strategy with true `top_k` early stopping; lowest quality in the benchmark. |
@@ -59,6 +59,12 @@ exact provider-call telemetry.
 ### TourRankStrategy / AsyncTourRankStrategy — TourRank-r
 - `rounds=2`, `shuffle_seed=13`, configurable
   `stage_configs` (`TourRankStageConfig`), `max_document_chars=4000`.
+- **The stages must match the candidate count.** The default stages accept exactly
+  100 candidates; any other number raises `RerankInputError`. Ask for the
+  candidate count and pass `stage_configs` when it is not 100.
+- Rule: `group_count * group_size` equals the candidate count in the first stage,
+  and `group_count * selected_count` of the previous stage in each later stage.
+  The benchmark used 20 -> 10 -> 5 -> 2 -> 1, with one group in each stage.
 - Deterministic seeded shuffling. Sync runs groups serially; async allows a
   semaphore-limited or unbounded value.
 - Model op: `select()` per group; scores accumulate across rounds.
@@ -80,9 +86,11 @@ exact provider-call telemetry.
 - Per document: one `answer()` LLM call, then local structural confidence that
   the answer is correct; documents sorted by that confidence, descending.
 - **Not a default recommendation.** Needs a trained artifact (QA data with gold
-  answers) and costs 1 LLM call per document. On the committed eval it loses to
-  `ListwiseStrategy` (acc@1 0.80 vs 1.00) at 4x the cost. Recommend only when the
-  user explicitly asks for confidence-based reranking; always name Listwise.
+  answers) and costs 1 LLM call per document. On the committed AskUbuntu benchmark
+  it loses to `single_call_listwise@20` (NDCG@5 0.1722 vs 0.4082) at a nominal 20
+  calls/query vs 1; its scorer was trained on SQuAD v1.1, which is out-of-domain
+  there. Recommend only when the user explicitly asks for confidence-based
+  reranking; always name Listwise.
 - Model op: `answer()` per document.
 
 ## top_k behavior

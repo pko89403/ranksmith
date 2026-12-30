@@ -110,18 +110,37 @@ reranker = AzureOpenAIReranker(
 )
 ```
 
-TourRank-r uses the same injection point:
+TourRank-r uses the same injection point. Its stages must match the number of
+candidates. This example is for exactly 20 candidates:
 
 ```python
-from ranksmith import AzureOpenAIReranker, TourRankStrategy
+from ranksmith import (
+    AzureOpenAIReranker,
+    TourRankStageConfig,
+    TourRankStrategy,
+)
+
+# 20 -> 10 -> 5 -> 2 -> 1
+stage_configs = (
+    TourRankStageConfig(group_count=1, group_size=20, selected_count=10),
+    TourRankStageConfig(group_count=1, group_size=10, selected_count=5),
+    TourRankStageConfig(group_count=1, group_size=5, selected_count=2),
+    TourRankStageConfig(group_count=1, group_size=2, selected_count=1),
+)
 
 reranker = AzureOpenAIReranker(
     api_key="...",
     azure_endpoint="https://example.openai.azure.com",
     azure_deployment="gpt-4o-mini",
-    strategy=TourRankStrategy(rounds=2),
+    strategy=TourRankStrategy(rounds=2, stage_configs=stage_configs),
 )
 ```
+
+In the first stage, `group_count * group_size` must equal the number of
+candidates. In each later stage, it must equal `group_count * selected_count` of
+the stage before it. If you omit `stage_configs`, the strategy uses the stages
+from the paper, which accept exactly 100 candidates. Any other number raises
+`RerankInputError`.
 
 For quality-focused runs, explicitly switch to TourRank-10:
 
@@ -130,7 +149,7 @@ reranker = AzureOpenAIReranker(
     api_key="...",
     azure_endpoint="https://example.openai.azure.com",
     azure_deployment="gpt-4o-mini",
-    strategy=TourRankStrategy(rounds=10),
+    strategy=TourRankStrategy(rounds=10, stage_configs=stage_configs),
 )
 ```
 

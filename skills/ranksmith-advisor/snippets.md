@@ -49,17 +49,31 @@ for result in results:
 
 ### Swap the strategy
 ```python
-from ranksmith import AzureOpenAIReranker, TourRankStrategy
+from ranksmith import (
+    AzureOpenAIReranker,
+    TourRankStageConfig,
+    TourRankStrategy,
+)
+
+# 20 -> 10 -> 5 -> 2 -> 1
+stage_configs = (
+    TourRankStageConfig(group_count=1, group_size=20, selected_count=10),
+    TourRankStageConfig(group_count=1, group_size=10, selected_count=5),
+    TourRankStageConfig(group_count=1, group_size=5, selected_count=2),
+    TourRankStageConfig(group_count=1, group_size=2, selected_count=1),
+)
 
 reranker = AzureOpenAIReranker(
     api_key="...",
     azure_endpoint="https://example.openai.azure.com",
     azure_deployment="gpt-4o-mini",
-    strategy=TourRankStrategy(rounds=2),
+    strategy=TourRankStrategy(rounds=2, stage_configs=stage_configs),
 )
 ```
-Substitute `ListwiseStrategy`, `PairwiseStrategy`, `SetwiseStrategy`, or
-`AcuRankStrategy`; see `method-guide.md` for parameters.
+These stages accept exactly 20 candidates. Write other stages for another number;
+see "TourRankStrategy" in `method-guide.md` for the rule. To use
+`ListwiseStrategy`, `PairwiseStrategy`, `SetwiseStrategy`, or `AcuRankStrategy`,
+replace the `strategy` argument; those strategies do not need stages.
 
 ### Async
 ```python
