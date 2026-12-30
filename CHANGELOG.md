@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Fix the Azure provider timeout: when `timeout` is not set, requests now use the
-  OpenAI SDK default (600 seconds) instead of no limit. Pass a larger `timeout`
-  for requests that need more time.
+- Fix the Azure and LM Studio provider timeout: when `timeout` is not set,
+  requests now use the OpenAI SDK default (600 seconds) instead of no limit. Pass
+  a larger `timeout` for requests that need more time.
 - Fix the TourRank examples in the README and the advisor plugin: they now pass
   `stage_configs` and document that the default stages accept exactly 100
   candidates.

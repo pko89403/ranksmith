@@ -30,7 +30,7 @@
   - `base_url`: 기본값 `http://localhost:1234/v1`
   - `model`: 명시 인자 또는 환경 변수
   - `api_key`: LM Studio 호환용 optional 값
-  - `timeout`
+  - `timeout`: 생략하면 OpenAI SDK 기본값(600초)
   - 권장 context length: `16384`
   - 권장 max output tokens: `128`
 - raw generation dataset:

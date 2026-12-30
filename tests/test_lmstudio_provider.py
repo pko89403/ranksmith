@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 import pytest
+from openai import OpenAI
 
 from ranksmith.errors import RerankInputError, RerankProviderError
 from ranksmith.model import ModelMessage, ModelRequest
@@ -186,6 +187,17 @@ def test_lmstudio_provider_constructs_client_from_env_fallbacks(
     assert constructed.api_key == "env-key"
     assert constructed.timeout == 2.5
     assert constructed.completions.calls[0]["model"] == "env-model"
+
+
+def test_lmstudio_provider_keeps_sdk_default_timeout_when_timeout_is_omitted() -> None:
+    from ranksmith.integrations import LMStudioModelProvider
+
+    provider = LMStudioModelProvider(model="local-model")
+    sdk_client = OpenAI(api_key="key", base_url="http://localhost:1234/v1")
+
+    client = cast(Any, provider._client)
+    assert client.timeout is not None
+    assert client.timeout == sdk_client.timeout
 
 
 def test_lmstudio_provider_constructs_client_from_default_fallbacks(
