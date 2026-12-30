@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from typing import Any, cast
@@ -255,6 +256,48 @@ def test_compare_top100_optional_call_estimates_remain_available() -> None:
             100, "setwise_hs_s10", window_size=20, stride=10, top_k=5
         )
         == 26
+    )
+
+
+def test_compare_dealrank_is_opt_in() -> None:
+    assert "dealrank" in compare_reranking.OPTIONAL_ALGORITHMS
+    assert "dealrank" not in compare_reranking.ALGORITHMS
+
+
+@pytest.mark.parametrize(
+    ("document_count", "expected_calls"),
+    [(0, 0), (20, 1), (21, 3), (100, 6), (400, 21)],
+)
+def test_compare_dealrank_call_estimate_matches_the_strategy(
+    document_count: int,
+    expected_calls: int,
+) -> None:
+    from ranksmith import DealRankStrategy, Document  # noqa: PLC0415
+
+    class CountingClient:
+        calls = 0
+
+        def rank(self, query: str, documents: list[Document]) -> str:
+            del query
+            self.calls += 1
+            return json.dumps({"ranking": list(range(1, len(documents) + 1))})
+
+    client = CountingClient()
+    DealRankStrategy().rerank(
+        query="query",
+        documents=[Document(text="text")] * document_count,
+        model_client=client,  # type: ignore[arg-type]
+    )
+
+    assert client.calls == expected_calls
+    assert (
+        compare_reranking._estimate_provider_calls(
+            document_count=document_count,
+            algorithm="dealrank",
+            window_size=20,
+            stride=10,
+        )
+        == expected_calls
     )
 
 

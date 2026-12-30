@@ -83,3 +83,10 @@ Decision: ranksmith targets training-free reranking over closed LLM APIs.
 Status: accepted
 
 Reason: closed API 사용자는 모델 내부 신호나 학습 파이프라인 없이도 안정적인 reranking 모듈을 필요로 한다. Training 기반 논문은 구현 대상이 아니라, 실행 시점에 적용 가능한 insight만 선별해 반영한다.
+
+## D013 DealRank finalist 초과 정책
+Decision: add `DealRankStrategy` and `AsyncDealRankStrategy`; fail before any call when `hand 수 * quota > window_size`.
+
+Status: accepted
+
+Reason: 공식 구현은 초과한 finalist를 LLM 비교 없이 뺀다. ranksmith는 숨은 truncation을 금지하므로 `RerankInputError`로 실패한다. `quota` 기본값은 `window_size // hand 수`라서 기본 설정에서는 후보 400개까지 이 오류가 나지 않는다.

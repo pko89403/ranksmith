@@ -15,6 +15,7 @@ Two sources, by audience:
 | --- | --- |
 | Sync listwise (RankGPT) | `examples/rankgpt_sync.py` |
 | Async listwise (servers) | `examples/rankgpt_async.py` |
+| Async DealRank (many candidates) | `examples/dealrank.py` |
 | Pairwise PRP | `examples/pairwise_prp.py` |
 | Setwise heapsort | `examples/setwise_heapsort.py` |
 | TourRank-r | `examples/tourrank.py` |

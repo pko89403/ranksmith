@@ -24,12 +24,14 @@ from ranksmith.providers import AsyncAzureAOAIProvider, AzureAOAIProvider
 from ranksmith.strategies import (
     AcuRankStrategy,
     AsyncAcuRankStrategy,
+    AsyncDealRankStrategy,
     AsyncListwiseStrategy,
     AsyncPairwiseStrategy,
     AsyncSetwiseStrategy,
     AsyncTourRankStrategy,
     CBDRStrategy,
     ConfidenceGainStrategy,
+    DealRankStrategy,
     ListwiseStrategy,
     PairwiseStrategy,
     SetwiseStrategy,
@@ -166,6 +168,7 @@ def _is_builtin_sync_strategy(strategy: object) -> bool:
         AcuRankStrategy,
         CBDRStrategy,
         ConfidenceGainStrategy,
+        DealRankStrategy,
         ListwiseStrategy,
         PairwiseStrategy,
         SetwiseStrategy,
@@ -176,6 +179,7 @@ def _is_builtin_sync_strategy(strategy: object) -> bool:
 def _is_builtin_async_strategy(strategy: object) -> bool:
     return type(strategy) in {
         AsyncAcuRankStrategy,
+        AsyncDealRankStrategy,
         AsyncListwiseStrategy,
         AsyncPairwiseStrategy,
         AsyncSetwiseStrategy,

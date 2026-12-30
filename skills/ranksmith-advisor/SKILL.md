@@ -3,7 +3,7 @@ name: ranksmith-advisor
 description: >-
   Advise users of the ranksmith Python library on LLM reranking. Use whenever
   the user asks how to rerank with ranksmith, which strategy or parameters to
-  pick (RankGPT/listwise, PRP/pairwise, Setwise heapsort, TourRank, AcuRank),
+  pick (RankGPT/listwise, DealRank, PRP/pairwise, Setwise heapsort, TourRank, AcuRank),
   how to tune window_size/passes/rounds/target_rank, sync vs async, writing a
   custom strategy, or wiring AzureOpenAIReranker / ModelClient / ModelProvider.
 ---

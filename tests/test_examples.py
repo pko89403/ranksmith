@@ -61,6 +61,25 @@ def test_tourrank_example_runs_without_live_provider() -> None:
     assert "select_calls=4" in result.stdout
 
 
+def test_dealrank_example_runs_without_live_provider() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "examples" / "dealrank.py")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "DealRank example" in result.stdout
+    assert "dealrank rank=01 id=doc_007 finalist=True" in result.stdout
+    assert "dealrank rank=02 id=doc_042 finalist=True" in result.stdout
+    assert "dealrank rank=03 id=doc_099 finalist=True" in result.stdout
+    assert "rank_calls=6" in result.stdout
+    assert "max_concurrent_calls=5" in result.stdout
+
+
 def test_setwise_heapsort_example_runs_without_live_provider() -> None:
     result = subprocess.run(
         [sys.executable, str(ROOT / "examples" / "setwise_heapsort.py")],

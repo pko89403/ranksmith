@@ -9,6 +9,7 @@ in sync with them; do not invent numbers.
 | If the user wants… | Recommend | Why |
 | --- | --- | --- |
 | The default, lowest-friction reranker | `ListwiseStrategy()` | Fewest calls. With `window_size >= N` it becomes one-shot listwise. |
+| Lower latency for more than about 30 candidates | `AsyncDealRankStrategy()` | 100 candidates take 6 calls in 2 rounds (estimate), instead of 9 calls in 9 rounds. Quality is not measured in ranksmith. |
 | Best quality on a moderate budget | `TourRankStrategy(rounds=2, stage_configs=...)` | Best NDCG@5 and Recall@5 in the committed benchmark. Stages must match the candidate count. |
 | Quality-focused offline / paper-style | `TourRankStrategy(rounds=10, stage_configs=...)` | Highest built-in call cost; strongest listwise-style quality. |
 | Pairwise preference / reproduce PRP / best MRR | `PairwiseStrategy(...)` | Best MRR@5 in the benchmark, but many calls. |
@@ -43,6 +44,21 @@ exact provider-call telemetry.
   `stride=10`, `max_document_chars=4000`.
 - Cost shape: roughly the number of windows; `window_size >= N` → 1 call.
 - Model op: `rank()` (a full listwise permutation).
+
+### DealRankStrategy / AsyncDealRankStrategy — DealRank
+- `window_size=20`, `quota=None` (uses `window_size // hands`),
+  `max_document_chars=4000`, async `hand_parallelism=None` (no limit).
+- Deals the candidates round-robin into `hands = ceil(N / window_size)`, ranks each
+  hand, and ranks the best `quota` of each hand in one final call.
+- **Documents must be in retriever order.** The order decides the hands.
+- Cost shape (estimate): `hands + 1` calls, or 1 call when `N <= window_size`. Only
+  the async class gets the 2-round latency; the sync class runs the calls serially.
+- For 21 to 30 candidates it needs one more call than Listwise and saves no round.
+- Raises `RerankInputError` before any call when `hands * quota > window_size`. The
+  default limit is 400 candidates.
+- `metadata["finalist"]` is `False` for documents that the final call did not compare.
+- There is no ranksmith benchmark for it. Do not claim a quality or latency result.
+- Model op: `rank()` per hand, then once for the finalists.
 
 ### PairwiseStrategy / AsyncPairwiseStrategy — PRP
 - `passes=10` (expensive), `max_document_chars=4000`.

@@ -10,6 +10,7 @@ from ranksmith.strategies.confidence_gain import (
     ConfidenceGainResult,
     ConfidenceGainStrategy,
 )
+from ranksmith.strategies.dealrank import AsyncDealRankStrategy, DealRankStrategy
 from ranksmith.strategies.listwise import AsyncListwiseStrategy, ListwiseStrategy
 from ranksmith.strategies.pairwise import AsyncPairwiseStrategy, PairwiseStrategy
 from ranksmith.strategies.setwise import AsyncSetwiseStrategy, SetwiseStrategy
@@ -24,6 +25,7 @@ __all__ = [
     "AnswerGenerator",
     "AsyncAcuRankStrategy",
     "AsyncAnswerConfidenceRerankStrategy",
+    "AsyncDealRankStrategy",
     "AsyncListwiseStrategy",
     "AsyncPairwiseStrategy",
     "AsyncSetwiseStrategy",
@@ -33,6 +35,7 @@ __all__ = [
     "ConfidenceEstimator",
     "ConfidenceGainResult",
     "ConfidenceGainStrategy",
+    "DealRankStrategy",
     "ListwiseStrategy",
     "PairwiseStrategy",
     "SetwiseStrategy",

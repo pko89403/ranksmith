@@ -14,7 +14,7 @@ documents.
 
 Highlights:
 
-- Built-in listwise RankGPT, pairwise PRP, tournament-style TourRank-r,
+- Built-in listwise RankGPT, parallel listwise DealRank, pairwise PRP, tournament-style TourRank-r,
   uncertainty-aware AcuRank, and confidence-gain strategies
 - Public strategy contracts for custom reranking methods
 - `ModelClient` / `ModelProvider` boundary for vendor-independent LLM calls
@@ -65,6 +65,7 @@ logic (Algorithm).
 | Method | Strategy | Use when | Cost / risk |
 | --- | --- | --- | --- |
 | `rankgpt_sliding_window` | `ListwiseStrategy` | You need the default, lowest-friction LLM reranker for production or evaluation. | Low call count, but each prompt asks for a full ordered list and can be sensitive to output format. With `window_size >= N`, this becomes one-shot listwise reranking. |
+| `dealrank` | `DealRankStrategy` | You rerank more than about 30 candidates and want fewer sequential LLM rounds. Use the async class for the latency benefit. | Not measured in ranksmith's benchmarks. Candidates must be in retriever order. A document that is not among the best of its hand cannot reach the final call. |
 | `prp_sliding_k` | `PairwiseStrategy` | You need pairwise preference comparisons or want to reproduce PRP-style behavior. | Many LLM calls; default `passes=10` is expensive. |
 | `setwise_heapsort` | `SetwiseStrategy` | You want top-k-oriented setwise selection with fewer calls than pairwise PRP in practical long-context settings. | Quality depends on `set_size`; larger sets reduce calls but can make the selection prompt harder. |
 | `tourrank_r`, `rounds=2` | `TourRankStrategy` | You want stronger quality than listwise on a moderate call budget. | More calls than RankGPT, much fewer than TourRank-10. |
@@ -96,6 +97,38 @@ reranker = AzureOpenAIReranker(
 
 results = reranker.rerank("query", documents)
 ```
+
+DealRank deals the candidates round-robin into hands of at most `window_size`,
+ranks the hands, and ranks the best `quota` documents of each hand in one final
+call. The async class ranks the hands concurrently:
+
+```python
+from ranksmith import AsyncAzureOpenAIReranker, AsyncDealRankStrategy
+
+reranker = AsyncAzureOpenAIReranker(
+    api_key="...",
+    azure_endpoint="https://example.openai.azure.com",
+    azure_deployment="gpt-4o-mini",
+    strategy=AsyncDealRankStrategy(
+        window_size=20,
+        hand_parallelism=5,  # Optional limit for provider rate limits.
+    ),
+)
+
+results = await reranker.rerank("query", documents, top_k=10)
+```
+
+Pass the documents in retriever order, because the order decides the hands. With
+the default settings, 100 candidates take 6 calls in 2 rounds.
+`ListwiseStrategy` takes 9 calls in 9 rounds. These counts are calculated, not
+measured. `DealRankStrategy` makes the same 6 calls one at a time, so it saves
+calls but does not get the 2-round latency.
+
+If `quota` is not set, it is `window_size // number_of_hands`. DealRank raises
+`RerankInputError` before any call when the finalists do not fit in one window.
+With the default settings, the limit is 400 candidates. Documents that did not
+reach the final call follow the finalists and have `metadata["finalist"]` set to
+`False`.
 
 Pairwise PRP uses the same reranker facade with a different strategy:
 
@@ -573,6 +606,7 @@ Runnable examples live in the `examples/` directory.
 
 - [rankgpt_sync.py](https://github.com/pko89403/ranksmith/blob/main/examples/rankgpt_sync.py): synchronous RankGPT integration
 - [rankgpt_async.py](https://github.com/pko89403/ranksmith/blob/main/examples/rankgpt_async.py): async RankGPT integration
+- [dealrank.py](https://github.com/pko89403/ranksmith/blob/main/examples/dealrank.py): async DealRank with a fake provider
 - [pairwise_prp.py](https://github.com/pko89403/ranksmith/blob/main/examples/pairwise_prp.py): pairwise PRP strategy
 - [setwise_heapsort.py](https://github.com/pko89403/ranksmith/blob/main/examples/setwise_heapsort.py): Setwise Heapsort with a fake provider
 - [tourrank.py](https://github.com/pko89403/ranksmith/blob/main/examples/tourrank.py): TourRank-r with a fake provider

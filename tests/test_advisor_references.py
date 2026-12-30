@@ -67,6 +67,14 @@ _DOCUMENTED_DEFAULTS: dict[str, dict[str, object]] = {
         "stride": 10,
         "max_document_chars": 4000,
     },
+    "DealRankStrategy": {
+        "window_size": 20,
+        "quota": None,
+        "max_document_chars": 4000,
+    },
+    "AsyncDealRankStrategy": {
+        "hand_parallelism": None,
+    },
     "PairwiseStrategy": {
         "passes": 10,
         "max_document_chars": 4000,
