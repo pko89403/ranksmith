@@ -65,9 +65,9 @@ description: >
 README "Recommended Use Cases" + Benchmark 표를 절차로 인코딩한다.
 
 ```text
-비용 우선 / 기본값        → ListwiseStrategy("rankgpt_sliding_window")   window>=N 이면 single-call
-품질 우선 / 예산 보통     → TourRankStrategy(rounds=2)   ★벤치 NDCG@5·Recall@5 최고
-오프라인 최고 품질        → TourRankStrategy(rounds=10)
+비용 우선 / 기본값        → ListwiseStrategy()             window>=N 이면 single-call
+품질 우선 / 예산 보통     → TourRankStrategy(rounds=2)   ★벤치 NDCG@5·Recall@5 최고 (후보가 100개가 아니면 stage_configs 필수)
+오프라인 최고 품질        → TourRankStrategy(rounds=10)  (stage_configs 조건 동일)
 MRR 중시 / PRP 재현       → PairwiseStrategy             ★벤치 MRR@5 최고 (단 호출 多)
 적응형 / top-k 경계 집중  → AcuRankStrategy(target_rank=k)  TrueSkill, metadata["score"] 프라이어
 setwise top-k 추출        → SetwiseStrategy(set_size)    top-k 조기종료 유일 (벤치 품질 최저)

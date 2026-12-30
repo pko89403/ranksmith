@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import importlib
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from openai import OpenAI
 
 from ranksmith.errors import RerankInputError, RerankProviderError
 from ranksmith.model import ModelMessage, ModelRequest
@@ -188,6 +190,17 @@ def test_lmstudio_provider_constructs_client_from_env_fallbacks(
     assert constructed.completions.calls[0]["model"] == "env-model"
 
 
+def test_lmstudio_provider_keeps_sdk_default_timeout_when_timeout_is_omitted() -> None:
+    from ranksmith.integrations import LMStudioModelProvider
+
+    provider = LMStudioModelProvider(model="local-model")
+    sdk_client = OpenAI(api_key="key", base_url="http://localhost:1234/v1")
+
+    client = cast(Any, provider._client)
+    assert client.timeout is not None
+    assert client.timeout == sdk_client.timeout
+
+
 def test_lmstudio_provider_constructs_client_from_default_fallbacks(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -210,6 +223,41 @@ def test_lmstudio_provider_constructs_client_from_default_fallbacks(
     assert provider.base_url == "http://localhost:1234/v1"
     assert provider.api_key_configured is True
     assert provider.max_tokens == 128
+
+
+def test_env_example_configures_lmstudio_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from ranksmith.integrations import LMStudioModelProvider
+
+    env_example = Path(__file__).resolve().parents[1] / ".env.example"
+    values = dict(
+        line.split("=", 1)
+        for line in env_example.read_text(encoding="utf-8").splitlines()
+        if line.startswith("LMSTUDIO_")
+    )
+    assert set(values) == {"LMSTUDIO_BASE_URL", "LMSTUDIO_API_KEY", "LMSTUDIO_MODEL"}
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+
+    provider = LMStudioModelProvider()
+
+    assert provider.base_url == values["LMSTUDIO_BASE_URL"]
+    assert provider.model == values["LMSTUDIO_MODEL"]
+
+
+def test_env_example_lists_only_names_that_code_reads() -> None:
+    root = Path(__file__).resolve().parents[1]
+    lines = (root / ".env.example").read_text(encoding="utf-8").splitlines()
+    names = [line.split("=", 1)[0] for line in lines if line and line[0] != "#"]
+    code = "".join(
+        path.read_text(encoding="utf-8")
+        for folder in ("src", "scripts", "examples")
+        for path in (root / folder).rglob("*.py")
+    )
+
+    assert names
+    assert [name for name in names if f'"{name}"' not in code] == []
 
 
 def test_lmstudio_provider_missing_model_raises(

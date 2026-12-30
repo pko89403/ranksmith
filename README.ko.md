@@ -108,18 +108,36 @@ reranker = AzureOpenAIReranker(
 )
 ```
 
-TourRank-r도 같은 주입 지점을 사용합니다.
+TourRank-r도 같은 주입 지점을 사용합니다. stage는 후보 수와 맞아야 합니다. 아래
+예제는 후보가 정확히 20개일 때 사용합니다.
 
 ```python
-from ranksmith import AzureOpenAIReranker, TourRankStrategy
+from ranksmith import (
+    AzureOpenAIReranker,
+    TourRankStageConfig,
+    TourRankStrategy,
+)
+
+# 20 -> 10 -> 5 -> 2 -> 1
+stage_configs = (
+    TourRankStageConfig(group_count=1, group_size=20, selected_count=10),
+    TourRankStageConfig(group_count=1, group_size=10, selected_count=5),
+    TourRankStageConfig(group_count=1, group_size=5, selected_count=2),
+    TourRankStageConfig(group_count=1, group_size=2, selected_count=1),
+)
 
 reranker = AzureOpenAIReranker(
     api_key="...",
     azure_endpoint="https://example.openai.azure.com",
     azure_deployment="gpt-4o-mini",
-    strategy=TourRankStrategy(rounds=2),
+    strategy=TourRankStrategy(rounds=2, stage_configs=stage_configs),
 )
 ```
+
+첫 stage의 `group_count * group_size`는 후보 수와 같아야 합니다. 그다음 stage부터는
+이 값이 바로 앞 stage의 `group_count * selected_count`와 같아야 합니다.
+`stage_configs`를 생략하면 논문의 stage를 사용하며, 이 stage는 후보가 정확히 100개일
+때만 동작합니다. 후보 수가 다르면 `RerankInputError`가 발생합니다.
 
 품질 중심 실행에서는 TourRank-10을 명시합니다.
 
@@ -128,7 +146,7 @@ reranker = AzureOpenAIReranker(
     api_key="...",
     azure_endpoint="https://example.openai.azure.com",
     azure_deployment="gpt-4o-mini",
-    strategy=TourRankStrategy(rounds=10),
+    strategy=TourRankStrategy(rounds=10, stage_configs=stage_configs),
 )
 ```
 

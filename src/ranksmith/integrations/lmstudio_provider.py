@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from typing import Any, Protocol, cast
 
-from openai import OpenAI
+from openai import DEFAULT_TIMEOUT, OpenAI
 
 from ranksmith.errors import RerankInputError, RerankProviderError
 from ranksmith.model import ModelRequest, ModelResponse
@@ -75,7 +75,8 @@ class LMStudioModelProvider:
                 OpenAI(
                     api_key=resolved_api_key,
                     base_url=resolved_base_url,
-                    timeout=timeout,
+                    # An explicit None disables the SDK timeout.
+                    timeout=DEFAULT_TIMEOUT if timeout is None else timeout,
                 ),
             )
         )

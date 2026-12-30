@@ -37,10 +37,11 @@ second copy.
    `AnswerConfidenceRerankStrategy` **is** a reranking Strategy that consumes a
    trained `answer_confidence` estimator (one LLM answer per document + local
    scoring). It is **experimental and not a default recommendation**: on the
-   committed benchmark it loses to `ListwiseStrategy` (acc@1 0.80 vs 1.00) at 4x
-   the LLM cost. Recommend it only if the user explicitly wants confidence-based
+   committed AskUbuntu benchmark it loses to `single_call_listwise@20` (NDCG@5
+   0.1722 vs 0.4082, with an out-of-domain scorer) at a nominal 20 LLM calls/query
+   vs 1. Recommend it only if the user explicitly wants confidence-based
    reranking, and always name the Listwise baseline.
-   Source: `docs/specs/spec_confidence_aware_reranking.md`.
+   Source: README "Benchmarking".
 
 7. **Evidence only.** Quote metrics and call counts from the committed README /
    benchmark artifacts, label call counts as estimates, and never fabricate

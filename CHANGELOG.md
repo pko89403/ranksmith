@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Fix the Azure and LM Studio provider timeout: when `timeout` is not set,
+  requests now use the OpenAI SDK default (600 seconds) instead of no limit. Pass
+  a larger `timeout` for requests that need more time.
+- Fix the TourRank examples in the README and the advisor plugin: they now pass
+  `stage_configs` and document that the default stages accept exactly 100
+  candidates.
+- Fix the advisor plugin: remove an invalid `ListwiseStrategy` argument and quote
+  the committed AskUbuntu result for `AnswerConfidenceRerankStrategy`.
+- Fix the LM Studio names in `.env.example`: they are now `LMSTUDIO_BASE_URL`,
+  `LMSTUDIO_API_KEY`, and `LMSTUDIO_MODEL`, which the code reads. The old `LLM_*`
+  names had no effect. Remove 12 other names that no code reads.
+
 ## 0.6.0
 
 - Add `CBDRStrategy` (confidence-gain reranking): skips context reranking when

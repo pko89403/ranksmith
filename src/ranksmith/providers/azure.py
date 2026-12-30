@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-from openai import AsyncAzureOpenAI, AzureOpenAI
+from openai import DEFAULT_TIMEOUT, AsyncAzureOpenAI, AzureOpenAI
 
 from ranksmith.errors import RerankProviderError
 from ranksmith.model import ModelRequest, ModelResponse
@@ -24,7 +24,8 @@ class AzureAOAIProvider:
             api_key=api_key,
             azure_endpoint=azure_endpoint,
             api_version=api_version,
-            timeout=timeout,
+            # An explicit None disables the SDK timeout, so map it to the default.
+            timeout=DEFAULT_TIMEOUT if timeout is None else timeout,
         )
 
     def complete(self, request: ModelRequest) -> ModelResponse:
@@ -59,7 +60,8 @@ class AsyncAzureAOAIProvider:
             api_key=api_key,
             azure_endpoint=azure_endpoint,
             api_version=api_version,
-            timeout=timeout,
+            # An explicit None disables the SDK timeout, so map it to the default.
+            timeout=DEFAULT_TIMEOUT if timeout is None else timeout,
         )
 
     async def complete(self, request: ModelRequest) -> ModelResponse:
