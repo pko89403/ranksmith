@@ -15,8 +15,8 @@ LLM 기반 reranking을 위한 작고 신뢰성 있는 Python 패키지를 만�
 ## 현재 범위
 - Azure OpenAI provider만 실제 호출을 지원한다.
 - OpenAI, Anthropic, Gemini provider는 향후 구현을 위한 public stub만 제공한다.
-- Zero-shot listwise, pairwise PRP, setwise heapsort, tournament, uncertainty-aware adaptive reranking을 지원한다.
-- `rankgpt_sliding_window`, `prp_sliding_k`, `setwise_heapsort`, `tourrank_r`, `acurank` algorithm을 지원한다.
+- Zero-shot listwise, 병렬 listwise(DealRank), pairwise PRP, setwise heapsort, tournament, uncertainty-aware adaptive reranking을 지원한다.
+- `rankgpt_sliding_window`, `dealrank`, `prp_sliding_k`, `setwise_heapsort`, `tourrank_r`, `acurank` algorithm을 지원한다.
 - indexing은 하지 않는다.
 - vector search는 하지 않는다.
 - LangChain/LlamaIndex adapter는 아직 만들지 않는다.
@@ -44,6 +44,8 @@ LLM 기반 reranking을 위한 작고 신뢰성 있는 Python 패키지를 만�
 - `RerankResult`
 - `ListwiseStrategy`
 - `AsyncListwiseStrategy`
+- `DealRankStrategy`
+- `AsyncDealRankStrategy`
 - `PairwiseStrategy`
 - `AsyncPairwiseStrategy`
 - `SetwiseStrategy`
@@ -76,6 +78,10 @@ LLM 기반 reranking을 위한 작고 신뢰성 있는 Python 패키지를 만�
 - `window_size`: `20`
 - `stride`: `10`
 - `max_document_chars`: `4000`
+- `DealRankStrategy.algorithm`: `dealrank`
+- `window_size`: `20`
+- `quota`: `None` (`window_size // hand 수`)
+- `hand_parallelism`: `None` (async 전용, 제한 없음)
 - `PairwiseStrategy.algorithm`: `prp_sliding_k`
 - `passes`: `10`
 - `SetwiseStrategy.algorithm`: `setwise_heapsort`

@@ -10,6 +10,7 @@ from benchmarks.metrics import mrr_at_k, ndcg_at_k, recall_at_k
 from ranksmith import (
     AcuRankStrategy,
     AzureOpenAIReranker,
+    DealRankStrategy,
     Document,
     ListwiseStrategy,
     PairwiseStrategy,
@@ -179,6 +180,34 @@ def test_pairwise_prp_sliding_k_with_real_fixture_reaches_relevant_docs() -> Non
         assert mrr_at_k(ranked_ids, case["qrels"], 3) == pytest.approx(1.0)
         assert recall_at_k(ranked_ids, case["qrels"], 3) == pytest.approx(1.0)
         assert len(provider.calls) == 2 * 2 * (len(documents) - 1)
+
+
+def test_dealrank_with_real_fixture_reaches_relevant_docs() -> None:
+    for case in _load_fixture_cases():
+        provider = RelevanceProvider(case["qrels"])
+        documents = [
+            Document(
+                id=document["id"],
+                text=f"{document['title']}\n\n{document['text']}",
+            )
+            for document in case["documents"]
+        ]
+        reranker = AzureOpenAIReranker(
+            api_key="key",
+            azure_endpoint="https://example.openai.azure.com",
+            azure_deployment="gpt-4o-mini",
+            model_client=provider,
+            # Smaller than the case, so the hands and the final call both run.
+            strategy=DealRankStrategy(window_size=len(documents) - 1),
+        )
+
+        results = reranker.rerank(case["query"], documents)
+        ranked_ids = [result.document.id or "" for result in results]
+
+        assert ndcg_at_k(ranked_ids, case["qrels"], 3) == pytest.approx(1.0)
+        assert mrr_at_k(ranked_ids, case["qrels"], 3) == pytest.approx(1.0)
+        assert recall_at_k(ranked_ids, case["qrels"], 3) == pytest.approx(1.0)
+        assert len(provider.calls) == 3
 
 
 def test_tourrank_with_real_fixture_reaches_relevant_docs() -> None:

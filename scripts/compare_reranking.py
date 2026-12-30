@@ -92,6 +92,7 @@ Algorithm = Literal[
     "acurank",
     "answer_confidence",
     "cbdr",
+    "dealrank",
 ]
 Dataset = Literal["fixture", "benchmark-cache", "beir-scifact"]
 DEFAULT_FIXTURE = ROOT / "tests/fixtures/reranking_smoke_fixture.jsonl"
@@ -109,6 +110,7 @@ OPTIONAL_ALGORITHMS: tuple[Algorithm, ...] = (
     "acurank_b4",
     "tourrank_r10",
     "prp_sliding_p3",
+    "dealrank",
     # Opt-in only: needs --answer-confidence-artifact, excluded from --algorithm all.
     "answer_confidence",
     "cbdr",
@@ -616,6 +618,7 @@ def _rank_case(
         AcuRankStrategy,
         AnswerConfidenceRerankStrategy,
         AzureOpenAIReranker,
+        DealRankStrategy,
         ListwiseStrategy,
         PairwiseStrategy,
         SetwiseStrategy,
@@ -662,6 +665,8 @@ def _rank_case(
             window_size=window_size,
             max_adaptive_reranker_calls=_acurank_budget_for_algorithm(algorithm),
         )
+    elif algorithm == "dealrank":
+        strategy = DealRankStrategy(window_size=window_size)
     elif algorithm == "answer_confidence":
         if not answer_confidence_artifact:
             raise ValueError(
@@ -856,6 +861,13 @@ def _method_setting(
             "target_rank": _acurank_target_rank_for_algorithm(algorithm),
             "window_size": args.window_size,
             "max_adaptive_reranker_calls": _acurank_budget_for_algorithm(algorithm),
+            "top_k_early_stop": False,
+        }
+    if algorithm == "dealrank":
+        return {
+            **base,
+            "window_size": args.window_size,
+            "quota": "window_size // hand_count",
             "top_k_early_stop": False,
         }
     if algorithm in {"tourrank_r", "tourrank_r2", "tourrank_r10"}:
@@ -1123,6 +1135,9 @@ def _estimate_provider_calls(
         if adaptive_budget is None:
             adaptive_budget = 1
         return max(1, math.ceil(document_count / window_size) + adaptive_budget)
+    if algorithm == "dealrank":
+        hand_count = math.ceil(document_count / window_size)
+        return hand_count if hand_count <= 1 else hand_count + 1
     if algorithm == "answer_confidence":
         return document_count  # one answer() call per document
     window_size, stride = _listwise_window_stride_for_algorithm(

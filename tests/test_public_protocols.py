@@ -22,10 +22,12 @@ def test_protocols_are_publicly_importable_from_root() -> None:
     from ranksmith import (  # noqa: PLC0415
         AcuRankStrategy,
         AsyncAcuRankStrategy,
+        AsyncDealRankStrategy,
         AsyncModelClient,
         AsyncModelProvider,
         AsyncRerankStrategy,
         AsyncTourRankStrategy,
+        DealRankStrategy,
         ModelClient,
         ModelProvider,
         RerankStrategy,
@@ -44,6 +46,8 @@ def test_protocols_are_publicly_importable_from_root() -> None:
     assert AsyncModelProvider is not None
     assert AcuRankStrategy is not None
     assert AsyncAcuRankStrategy is not None
+    assert DealRankStrategy is not None
+    assert AsyncDealRankStrategy is not None
     assert TourRankStrategy is not None
     assert AsyncTourRankStrategy is not None
     assert TourRankStageConfig is not None

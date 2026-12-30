@@ -13,7 +13,7 @@ Azure OpenAI 기반 zero-shot candidate reranking에 집중합니다.
 
 주요 특징:
 
-- listwise RankGPT, pairwise PRP, tournament 방식 TourRank-r,
+- listwise RankGPT, 병렬 listwise DealRank, pairwise PRP, tournament 방식 TourRank-r,
   uncertainty-aware AcuRank, confidence-gain built-in Strategy
 - 커스텀 reranking 메소드를 위한 public Strategy contract
 - vendor 독립 LLM 호출을 위한 `ModelClient` / `ModelProvider` 경계
@@ -63,6 +63,7 @@ for result in results:
 | Method | Strategy | 추천 상황 | 비용 / 위험 |
 | --- | --- | --- | --- |
 | `rankgpt_sliding_window` | `ListwiseStrategy` | production 또는 evaluation에서 기본 LLM reranker가 필요할 때 | 호출 수가 적지만, 한 번에 전체 순위를 출력해야 하므로 output format에 민감할 수 있음. `window_size >= N`이면 one-shot listwise reranking이 됨 |
+| `dealrank` | `DealRankStrategy` | 후보가 약 30개를 넘고 순차 LLM round를 줄이고 싶을 때. latency 이점은 async 클래스에서 얻음 | ranksmith benchmark로 측정하지 않음. 후보는 검색 순위대로 넣어야 함. hand 안에서 상위에 들지 못한 문서는 final call에 올라가지 못함 |
 | `prp_sliding_k` | `PairwiseStrategy` | pairwise preference 비교가 필요하거나 PRP 방식 재현이 필요할 때 | LLM 호출 수가 많고, 기본 `passes=10`은 비용이 큼 |
 | `setwise_heapsort` | `SetwiseStrategy` | 실용적인 long-context 설정에서 pairwise PRP보다 적은 호출로 top-k 중심 setwise selection을 하고 싶을 때 | `set_size`에 따라 품질이 달라짐. 큰 set은 호출 수를 줄이지만 selection prompt가 어려워질 수 있음 |
 | `tourrank_r`, `rounds=2` | `TourRankStrategy` | 중간 수준 호출 예산에서 listwise보다 강한 품질을 원할 때 | RankGPT보다 호출 수가 많지만 TourRank-10보다 훨씬 가벼움 |
@@ -94,6 +95,36 @@ reranker = AzureOpenAIReranker(
 
 results = reranker.rerank("query", documents)
 ```
+
+DealRank는 후보를 최대 `window_size`개인 hand에 번갈아 나누어 넣고, hand별로 정렬한 뒤
+각 hand의 상위 `quota`개를 final call 한 번으로 정렬합니다. async 클래스는 hand를
+동시에 정렬합니다.
+
+```python
+from ranksmith import AsyncAzureOpenAIReranker, AsyncDealRankStrategy
+
+reranker = AsyncAzureOpenAIReranker(
+    api_key="...",
+    azure_endpoint="https://example.openai.azure.com",
+    azure_deployment="gpt-4o-mini",
+    strategy=AsyncDealRankStrategy(
+        window_size=20,
+        hand_parallelism=5,  # provider rate limit에 맞춘 선택적 제한.
+    ),
+)
+
+results = await reranker.rerank("query", documents, top_k=10)
+```
+
+입력 순서가 hand를 정하므로 문서를 검색 순위대로 넣어야 합니다. 기본 설정에서 후보
+100개는 2 rounds, 6 calls로 처리합니다. `ListwiseStrategy`는 9 rounds, 9 calls입니다.
+이 수치는 측정값이 아니라 계산값입니다. `DealRankStrategy`는 같은 6 calls를 하나씩
+실행하므로 호출 수만 줄고, 2 rounds의 latency 이점은 얻지 못합니다.
+
+`quota`를 지정하지 않으면 `window_size // hand 수`를 사용합니다. finalist가 window 하나에
+들어가지 않으면 호출 전에 `RerankInputError`가 발생합니다. 기본 설정의 한계는 후보
+400개입니다. final call에 올라가지 못한 문서는 finalist 뒤에 이어지며,
+`metadata["finalist"]`가 `False`입니다.
 
 Pairwise PRP도 같은 reranker facade에 다른 Strategy를 주입해서 사용합니다.
 
@@ -562,6 +593,7 @@ uv run python scripts/compare_reranking.py \
 
 - [rankgpt_sync.py](https://github.com/pko89403/ranksmith/blob/main/examples/rankgpt_sync.py): 동기 RankGPT 연동
 - [rankgpt_async.py](https://github.com/pko89403/ranksmith/blob/main/examples/rankgpt_async.py): 비동기 RankGPT 연동
+- [dealrank.py](https://github.com/pko89403/ranksmith/blob/main/examples/dealrank.py): fake provider 기반 async DealRank
 - [pairwise_prp.py](https://github.com/pko89403/ranksmith/blob/main/examples/pairwise_prp.py): pairwise PRP Strategy
 - [setwise_heapsort.py](https://github.com/pko89403/ranksmith/blob/main/examples/setwise_heapsort.py): fake provider 기반 Setwise Heapsort
 - [tourrank.py](https://github.com/pko89403/ranksmith/blob/main/examples/tourrank.py): fake provider 기반 TourRank-r

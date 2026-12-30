@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add `DealRankStrategy` and `AsyncDealRankStrategy`: they deal the candidates
+  round-robin into hands, keep the best of each hand, and rank those finalists in
+  one final call. The async class ranks the hands concurrently, so 100 candidates
+  take 6 calls in 2 rounds with the default settings.
+- Add the opt-in `dealrank` method to `scripts/compare_reranking.py`.
 - Fix the Azure and LM Studio provider timeout: when `timeout` is not set,
   requests now use the OpenAI SDK default (600 seconds) instead of no limit. Pass
   a larger `timeout` for requests that need more time.

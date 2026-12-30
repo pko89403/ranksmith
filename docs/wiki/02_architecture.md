@@ -22,6 +22,7 @@ src/ranksmith/
     __init__.py            # public strategy exports
     common.py              # shared validation/capability guards
     listwise.py
+    dealrank.py
     pairwise.py
     setwise.py
     tourrank.py
@@ -80,6 +81,8 @@ Answer model client call은 주어진 context만으로 질문에 답한 `"answer
 v1 공개 strategy:
 - `ListwiseStrategy`
 - `AsyncListwiseStrategy`
+- `DealRankStrategy`
+- `AsyncDealRankStrategy`
 - `PairwiseStrategy`
 - `AsyncPairwiseStrategy`
 - `SetwiseStrategy`
@@ -107,6 +110,7 @@ v1 공개 strategy:
 ## Algorithm
 v1 지원 algorithm:
 - `rankgpt_sliding_window`
+- `dealrank`
 - `prp_sliding_k`
 - `setwise_heapsort`
 - `tourrank_r`
