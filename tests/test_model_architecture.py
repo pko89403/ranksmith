@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 import pytest
+from openai import AsyncAzureOpenAI, AzureOpenAI
 
 from ranksmith import (
     AsyncAzureAOAIProvider,
@@ -347,6 +348,35 @@ def test_azure_aoai_provider_completes_model_request() -> None:
     ]
     assert completions.kwargs["response_format"] == {"type": "json_object"}
     assert completions.kwargs["temperature"] == 0
+
+
+def test_azure_providers_keep_sdk_default_timeout_when_timeout_is_omitted() -> None:
+    credentials: dict[str, Any] = {
+        "api_key": "key",
+        "azure_endpoint": "https://example.openai.azure.com",
+        "api_version": "2024-08-01-preview",
+    }
+    sync_provider = AzureAOAIProvider(azure_deployment="deployment", **credentials)
+    async_provider = AsyncAzureAOAIProvider(
+        azure_deployment="deployment", **credentials
+    )
+
+    assert sync_provider._client.timeout is not None
+    assert sync_provider._client.timeout == AzureOpenAI(**credentials).timeout
+    assert async_provider._client.timeout is not None
+    assert async_provider._client.timeout == AsyncAzureOpenAI(**credentials).timeout
+
+
+def test_azure_providers_pass_explicit_timeout_to_sdk() -> None:
+    credentials: dict[str, Any] = {
+        "api_key": "key",
+        "azure_endpoint": "https://example.openai.azure.com",
+        "azure_deployment": "deployment",
+        "api_version": "2024-08-01-preview",
+    }
+
+    assert AzureAOAIProvider(timeout=12.5, **credentials)._client.timeout == 12.5
+    assert AsyncAzureAOAIProvider(timeout=12.5, **credentials)._client.timeout == 12.5
 
 
 def test_azure_aoai_provider_fast_fails_empty_and_sdk_errors() -> None:
