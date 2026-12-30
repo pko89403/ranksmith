@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Fix the Azure provider timeout: when `timeout` is not set, requests now use the
+  OpenAI SDK default (600 seconds) instead of no limit. Pass a larger `timeout`
+  for requests that need more time.
+- Fix the TourRank examples in the README and the advisor plugin: they now pass
+  `stage_configs` and document that the default stages accept exactly 100
+  candidates.
+- Fix the advisor plugin: remove an invalid `ListwiseStrategy` argument and quote
+  the committed AskUbuntu result for `AnswerConfidenceRerankStrategy`.
+
 ## 0.6.0
 
 - Add `CBDRStrategy` (confidence-gain reranking): skips context reranking when
