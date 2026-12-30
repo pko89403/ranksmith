@@ -3,7 +3,7 @@
 ## 1. 개요 (Overview)
 - **작업 목적**: 후보가 많을 때 listwise reranking의 순차 대기를 줄이는 built-in Strategy를 추가한다.
 - **Reference**: `docs/wiki/references/dealrank.md`
-- **상태**: `[ ] Draft` | `[x] In Progress` | `[ ] Completed`
+- **상태**: `[ ] Draft` | `[ ] In Progress` | `[x] Completed`
 
 ### 기대 효과
 `window_size=20`, 비교 대상은 `ListwiseStrategy`(`stride=10`)다. 호출 수와 round 수는 계산값이며, 품질과 latency는 ranksmith에서 측정하지 않았다.
@@ -139,8 +139,8 @@ return rank(finalists) + eliminated
 ### Phase 3: 검증 (Verification)
 - [x] `tests/test_dealrank.py`: 6절의 테스트
 - [x] 기존 public import, example, fixture 테스트 갱신
-- [ ] `./scripts/verify.sh`와 같은 CI 통과
+- [x] `./scripts/verify.sh`와 같은 CI 통과
 
 ### Phase 4: 완료 및 정리
 - [x] README, CHANGELOG, wiki, example, advisor 갱신
-- [ ] 본 문서의 상태를 `Completed`로 변경
+- [x] 본 문서의 상태를 `Completed`로 변경
